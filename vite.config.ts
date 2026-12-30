@@ -31,5 +31,8 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     css: true,
     restoreMocks: true,
+    // Parallel jsdom workers on slower/4-core machines take well over Vitest's
+    // 5s default for the full auth + group integration flows.
+    testTimeout: 15000,
   },
 });
