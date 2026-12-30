@@ -26,6 +26,7 @@ import {
 } from '../../domain/models';
 import type { SignUpInput, SplitlyRepository } from '../contracts';
 import { AppError, INVITE_INVALID_MESSAGE } from '../errors';
+import { absoluteAppUrl } from '../../lib/appUrls';
 import { mapAuthError, mapPostgrestError, type PostgrestErrorLike } from './errors';
 import type {
   CreatedInvitationRow,
@@ -227,10 +228,9 @@ export class SupabaseRepository implements SplitlyRepository {
   }
 
   async requestPasswordReset(email: string): Promise<void> {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const { error } = await this.client.auth.resetPasswordForEmail(
       email.trim().toLowerCase(),
-      { redirectTo: `${origin}/reset-password` },
+      { redirectTo: absoluteAppUrl('/reset-password') },
     );
     if (error) throw mapAuthError(error);
   }

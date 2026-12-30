@@ -10,6 +10,7 @@ import {
   isInvitationExpiryDays,
 } from '../../domain/invitations';
 import type { CreatedInvitation, InvitationExpiryDays } from '../../domain/models';
+import { absoluteAppUrl } from '../../lib/appUrls';
 import { formatDateTimeLabel } from '../../lib/cn';
 import { Button } from '../../components/ui/Button';
 import { CopyButton } from '../../components/ui/CopyButton';
@@ -40,9 +41,7 @@ function InviteDialogInner({
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const link = created
-    ? `${window.location.origin}/join/${created.token}`
-    : '';
+  const link = created ? absoluteAppUrl(`/join/${created.token}`) : '';
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
