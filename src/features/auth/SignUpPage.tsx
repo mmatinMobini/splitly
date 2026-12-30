@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Field';
 import { PasswordInput } from '../../components/ui/PasswordInput';
 import { InlineNotice } from '../../components/ui/Feedback';
+import { absoluteAppUrl } from '../../lib/appUrls';
 import { isJoinNext, safeNextPath } from '../../lib/navigation';
 import { AuthHeading, AuthSuccess, FormError } from './AuthCard';
 import { signUpSchema, type SignUpValues } from './authSchemas';
@@ -41,9 +42,7 @@ export function SignUpPage() {
         email: values.email,
         password: values.password,
         emailRedirectTo:
-          typeof window !== 'undefined'
-            ? `${window.location.origin}/login`
-            : undefined,
+          typeof window !== 'undefined' ? absoluteAppUrl('/login') : undefined,
       });
       if (result.requiresEmailConfirmation) {
         setPendingEmail(values.email.trim().toLowerCase());
