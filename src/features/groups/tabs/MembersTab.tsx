@@ -16,8 +16,12 @@ export function MembersTab({
   const members = [...snapshot.members].sort((a, b) => a.joinSeq - b.joinSeq);
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <section className="relative overflow-hidden rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6">
+        <span
+          aria-hidden="true"
+          className="bg-accent-gradient pointer-events-none absolute -top-16 -right-12 h-40 w-40 rounded-full opacity-15 blur-2xl"
+        />
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-[1.75rem] leading-none text-ink">
               Members
@@ -34,11 +38,14 @@ export function MembersTab({
           </Button>
         </div>
 
-        <ul className="mt-5 divide-y divide-line/70">
+        <ul className="relative mt-5 divide-y divide-line/70">
           {members.map((member) => {
             const isYou = member.userId === currentUserId;
             return (
-              <li key={member.userId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <li
+                key={member.userId}
+                className="flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors first:pt-2 last:pb-2 hover:bg-surface-2/50"
+              >
                 <Avatar userId={member.userId} name={member.displayName} size="lg" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
@@ -57,7 +64,7 @@ export function MembersTab({
         </ul>
       </section>
 
-      <div className="flex items-start gap-3 rounded-3xl border border-line/80 bg-surface/60 px-5 py-4 text-xs leading-relaxed text-muted">
+      <div className="flex items-start gap-3 rounded-3xl border border-line/80 bg-surface-2/50 px-5 py-4 text-xs leading-relaxed text-muted">
         <UsersRound className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
         <p>
           <span className="font-bold text-ink">How roles work.</span> The owner can rename

@@ -62,7 +62,7 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+      <div className="bg-accent-gradient shadow-glow mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-accent-ink">
         {icon ?? <Inbox className="h-5 w-5" aria-hidden="true" />}
       </div>
       <h3 className="font-display text-2xl leading-tight text-ink">{title}</h3>
@@ -243,7 +243,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               'rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
               active
-                ? 'bg-surface text-ink shadow-card'
+                ? 'bg-accent-gradient shadow-glow text-accent-ink'
                 : 'text-muted hover:text-ink',
             )}
           >

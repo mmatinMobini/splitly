@@ -3,13 +3,17 @@ import { Plus, UsersRound } from 'lucide-react';
 import { useAuth } from '../../app/AuthProvider';
 import { useDocumentTitle, useGroupLiveSync, useGroupsQuery } from '../../app/hooks';
 import { errorMessage } from '../../data/errors';
+import { formatMoney, summarizeGroup } from '../../domain/finance';
+import type { GroupSnapshot } from '../../domain/models';
 import { Button } from '../../components/ui/Button';
 import {
+  Badge,
   EmptyState,
   ErrorState,
   InlineNotice,
   Skeleton,
 } from '../../components/ui/Feedback';
+import { DivergingBars } from '../../components/charts/Charts';
 import { GroupCard } from './GroupCard';
 import { CreateGroupDialog } from './CreateGroupDialog';
 
@@ -39,6 +43,85 @@ function GroupsSkeleton() {
         </div>
       ))}
     </div>
+  );
+}
+
+function GroupBalanceChart({
+  snapshots,
+  currentUserId,
+}: {
+  snapshots: GroupSnapshot[];
+  currentUserId: string;
+}) {
+  const summaries = snapshots.map((snapshot) => summarizeGroup(snapshot, currentUserId));
+  // Each group's exposure is expressed as a share of its own spending, then the
+  // largest share is scaled to fill the half-track. This never compares raw
+  // amounts across currencies; it only compares relative exposure within each
+  // group's own ledger.
+  const exposures = summaries.map((summary) =>
+    summary.totalMinor > 0
+      ? Math.min(1, Math.abs(summary.myNetMinor) / summary.totalMinor)
+      : 0,
+  );
+  const largestExposure = Math.max(0, ...exposures);
+  const items = summaries.map((summary, index) => {
+    const currency = summary.group.currency;
+    const exposure = exposures[index] ?? 0;
+    return {
+      key: summary.group.id,
+      label: summary.group.name,
+      sublabel: currency,
+      value: summary.myNetMinor,
+      displayValue:
+        summary.myNetMinor === 0
+          ? formatMoney(0, currency)
+          : formatMoney(summary.myNetMinor, currency, { plus: true }),
+      barFraction: largestExposure > 0 ? exposure / largestExposure : 0,
+    };
+  });
+  const ariaLabel = `Your balance by group: ${summaries
+    .map(
+      (summary) =>
+        `${summary.group.name} ${
+          summary.myNetMinor === 0
+            ? 'settled up'
+            : formatMoney(summary.myNetMinor, summary.group.currency, { plus: true })
+        }`,
+    )
+    .join(', ')}`;
+
+  return (
+    <section
+      aria-labelledby="groups-balance-heading"
+      className="relative mb-5 overflow-hidden rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6"
+    >
+      <span
+        aria-hidden="true"
+        className="bg-accent-gradient pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full opacity-15 blur-3xl"
+      />
+      <div className="relative flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2
+            id="groups-balance-heading"
+            className="font-display text-[1.75rem] leading-none text-ink"
+          >
+            Your balance by group
+          </h2>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted">
+            Each bar is scaled to that group&rsquo;s own spending, so groups in different
+            currencies stay separate and are never combined.
+          </p>
+        </div>
+        <Badge tone="accent">Live snapshot</Badge>
+      </div>
+      <DivergingBars
+        className="relative mt-4"
+        items={items}
+        ariaLabel={ariaLabel}
+        zeroLeftLabel="You owe"
+        zeroRightLabel="You are owed"
+      />
+    </section>
   );
 }
 
@@ -108,6 +191,7 @@ export function GroupsPage() {
                 </span>
               </InlineNotice>
             ) : null}
+            <GroupBalanceChart snapshots={snapshots} currentUserId={currentUserId} />
             <div className="grid gap-4 sm:grid-cols-2">
               {snapshots.map((snapshot) => (
                 <GroupCard

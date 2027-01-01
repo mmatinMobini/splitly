@@ -19,6 +19,8 @@ Splitly is a portfolio project built to production standards: an integer-only fi
 - **Offline-aware, not offline-delusional.** Offline status is surfaced, saving is disabled with a clear explanation, cached data stays visible, and reconnecting automatically refetches. There is no write queue and no optimistic financial mutation.
 - **Conflict-safe editing.** Expenses carry an optimistic `version`; editing or deleting a stale record returns a conflict and the UI offers to reload rather than overwrite newer data. Creates use idempotency keys so retries cannot duplicate records.
 - **Designed for phones and desktops.** Mobile bottom navigation, desktop sidebar, dark/light/system themes, reusable design tokens, loading skeletons, empty/error states, copyable plain-text group summary, reduced-motion support, and WCAG 2.2 AA-oriented markup.
+- **Bright, motion-rich interface.** A vivid violet/sky/mint/coral design system with cool paper-white light surfaces and deep indigo dark surfaces, glassy cards, a highlights slider under the top bar, directional sliding tab transitions, and CSS-only 3D tilt and orb accents. Every animation respects `prefers-reduced-motion` and the carousel can be paused, stepped, and driven by its dots.
+- **Accessible charts without a chart library.** Hand-rolled SVG/HTML charts — spending-by-member donut, paid-vs-share bars, net balance diverging bars, and a per-group exposure chart — with HTML labels, legends, and summaries instead of SVG text, so screen readers and existing list queries stay clean.
 
 ---
 
@@ -36,7 +38,7 @@ Splitly is a portfolio project built to production standards: an integer-only fi
 | Lint | ESLint 10, typescript-eslint, react-hooks, react-refresh |
 | Deployment | GitHub Pages via GitHub Actions (`deploy-pages.yml`); `vercel.json` kept as an alternative |
 
-No Redux/Zustand, no component library, no CSS-in-JS.
+No Redux/Zustand, no component library, no CSS-in-JS, no charting or animation dependencies.
 
 ---
 
@@ -290,10 +292,14 @@ Deliberately **not** in v1: leaving a group, removing members, ownership transfe
 
 ### Design system
 
-- Warm paper light palette and deep green-black dark palette, defined as CSS custom properties in `src/styles/index.css` and mapped to Tailwind v4 `@theme inline` tokens.
+- Bright violet/sky/mint/coral palette on cool paper-white surfaces (`#f6f8ff` canvas) in light mode and deep indigo surfaces (`#0a0f1f` canvas) in dark mode, defined as CSS custom properties in `src/styles/index.css` and mapped to Tailwind v4 `@theme inline` tokens. Text/background pairs and every avatar tone were checked for WCAG AA contrast (≥ 4.5:1) in both themes.
 - Manrope for UI text, Instrument Serif for display headings.
-- Shared utilities: `.font-display`, `.tabular` (tabular numerals), `.safe-bottom`, `.bg-canvas-glow`, `.skeleton`, `.scrollbar-none`.
-- Motion: short `rise`, `fade`, `sheet`, `toast` keyframes, all disabled under `prefers-reduced-motion: reduce`.
+- Shared utilities: `.font-display`, `.tabular` (tabular numerals), `.safe-bottom`, `.skeleton`, `.scrollbar-none`, `.bg-accent-gradient`, `.bg-canvas-glow`, `.bg-hero-mesh`, `.bg-sunrise-gradient`, `.bg-sky-gradient`, `.dot-grid`, `.glass-card`, `.tilt-card`, `.orb-3d`, and chart bar/donut animation helpers.
+- Motion: `rise`, `fade`, `sheet`, `toast`, `scale-in`, directional `tab-forward` / `tab-backward`, `float`, bar-grow and donut-draw animations; all are disabled under `prefers-reduced-motion: reduce`.
+- **Highlights slider:** `HighlightsSlider` sits under the top bar in `AppShell`. It has three illustrative slides, 6.5 s autoplay, pause/play, previous/next, and hit-area-friendly dot buttons. It pauses on hover, focus, manual pause, hidden tab, or reduced motion; inactive slides are `aria-hidden` and `inert`.
+- **Charts:** `src/components/charts/Charts.tsx` exports `DonutChart`, `DivergingBars`, and `PaidVsShareChart`, used on the Overview, Balances, and Groups screens. Charts use theme-aware `--chart-1..6` colors, HTML legends/values (`div role="list"` / `role="listitem"`), SVG rings marked `aria-hidden`, and concise `role="img"` labels or summaries. Group-level exposure is scaled within each group's own spending, never across currencies.
+- **3D touches:** `TiltCard` applies a pointer-driven CSS perspective tilt on mouse/pen pointers only (skipped for reduced motion and never capturing clicks); login's decorative preview uses it alongside CSS orb spheres and mesh glow.
+- **Transitions:** `GroupDetailPage` tracks tab direction, animates the incoming panel with `tab-forward` / `tab-backward`, and slides a gradient pill behind the active tab while keeping `?tab=` URL replacement intact.
 - UI primitives (`Button`, `Field`, `Modal`, `ConfirmDialog`, `SegmentedControl`, `Badge`, `EmptyState`, `ErrorState`, `OfflineBanner`, `CopyButton`, `ThemeToggle`, `PasswordInput`) centralize focus styles, disabled states, and ARIA wiring.
 - Dialogs are rendered in a portal with `role="dialog"`, `aria-modal="true"`, `aria-labelledby`/`aria-describedby`, an initial focus target (`data-autofocus`), a Tab focus trap, focus restoration on close, and Escape/backdrop dismissal (unless `dismissible` is false while saving).
 

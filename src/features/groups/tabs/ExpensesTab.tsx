@@ -106,8 +106,12 @@ export function ExpensesTab({
             return (
               <li
                 key={expense.id}
-                className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5"
+                className="group relative overflow-hidden rounded-3xl border border-line bg-surface/85 p-4 shadow-card backdrop-blur-xl transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-float sm:p-5"
               >
+                <span
+                  aria-hidden="true"
+                  className="bg-accent-gradient pointer-events-none absolute inset-y-0 left-0 w-1 opacity-80"
+                />
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <h3 className="text-[0.98rem] leading-snug font-bold text-ink">

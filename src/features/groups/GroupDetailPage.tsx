@@ -130,6 +130,8 @@ function GroupDetailContent({ snapshot }: { snapshot: GroupSnapshot }) {
 
   const tabParam = searchParams.get('tab');
   const tab: TabId = isTabId(tabParam) ? tabParam : 'overview';
+  const activeIndex = TAB_IDS.indexOf(tab);
+  const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
 
   const [expenseDialog, setExpenseDialog] = useState<{ expense: Expense | null } | null>(
     null,
@@ -150,6 +152,9 @@ function GroupDetailContent({ snapshot }: { snapshot: GroupSnapshot }) {
   );
 
   function selectTab(next: TabId) {
+    if (next !== tab) {
+      setDirection(TAB_IDS.indexOf(next) > activeIndex ? 'forward' : 'backward');
+    }
     setSearchParams(
       (previous) => {
         const params = new URLSearchParams(previous);
@@ -173,75 +178,100 @@ function GroupDetailContent({ snapshot }: { snapshot: GroupSnapshot }) {
         All groups
       </Link>
 
-      <header className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="accent">
-              {meta.label} · {group.currency}
-            </Badge>
-            {owner ? (
-              <Badge tone="neutral">
-                {owner.userId === currentUserId ? 'You own this group' : `Owner: ${owner.displayName}`}
+      <header className="relative mt-5 overflow-hidden rounded-3xl border border-line/80 bg-surface/80 p-5 shadow-card backdrop-blur-xl sm:p-6">
+        <span
+          aria-hidden="true"
+          className="bg-accent-gradient pointer-events-none absolute -top-16 -right-12 h-44 w-44 rounded-full opacity-20 blur-3xl"
+        />
+        <span
+          aria-hidden="true"
+          className="dot-grid pointer-events-none absolute top-0 right-0 h-24 w-32 opacity-40"
+        />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="accent">
+                {meta.label} · {group.currency}
               </Badge>
-            ) : null}
+              {owner ? (
+                <Badge tone="neutral">
+                  {owner.userId === currentUserId
+                    ? 'You own this group'
+                    : `Owner: ${owner.displayName}`}
+                </Badge>
+              ) : null}
+            </div>
+            <h1 className="mt-3 font-display text-[clamp(2.4rem,5vw,3.5rem)] leading-[0.98] tracking-[-0.02em] break-words text-ink">
+              {group.name}
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              {members.length} member{members.length === 1 ? '' : 's'} · {activeExpenses}{' '}
+              expense{activeExpenses === 1 ? '' : 's'} · All amounts in {meta.label}
+            </p>
           </div>
-          <h1 className="mt-3 font-display text-[clamp(2.4rem,5vw,3.5rem)] leading-[0.98] tracking-[-0.02em] break-words text-ink">
-            {group.name}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            {members.length} member{members.length === 1 ? '' : 's'} · {activeExpenses}{' '}
-            expense{activeExpenses === 1 ? '' : 's'} · All amounts in {meta.label}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <CopyButton
-            text={buildGroupSummary(snapshot, currentUserId)}
-            label="Copy summary"
-            copiedLabel="Summary copied"
-            variant="secondary"
-          />
-          <Button onClick={() => setExpenseDialog({ expense: null })}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add expense
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyButton
+              text={buildGroupSummary(snapshot, currentUserId)}
+              label="Copy summary"
+              copiedLabel="Summary copied"
+              variant="secondary"
+            />
+            <Button onClick={() => setExpenseDialog({ expense: null })}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add expense
+            </Button>
+          </div>
         </div>
       </header>
 
-      <nav
-        aria-label="Group sections"
-        className="scrollbar-none mt-7 flex gap-1 overflow-x-auto border-b border-line/80"
-      >
-        {TABS.map(({ id, label, icon: Icon }) => {
-          const active = id === tab;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-current={active ? 'page' : undefined}
-              onClick={() => selectTab(id)}
-              className={cn(
-                'relative inline-flex shrink-0 items-center gap-2 rounded-t-xl px-3.5 pt-2 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus',
-                active ? 'text-ink' : 'text-muted hover:text-ink',
-              )}
-            >
-              <Icon
-                className={cn('h-4 w-4', active ? 'text-accent' : 'text-muted')}
-                aria-hidden="true"
-              />
-              {label}
-              {active ? (
-                <span
+      <div className="scrollbar-none mt-6 overflow-x-auto pb-1">
+        <nav
+          aria-label="Group sections"
+          className="relative grid min-w-[35rem] grid-cols-5 rounded-2xl border border-line/80 bg-surface/85 p-1.5 shadow-card backdrop-blur-xl"
+        >
+          <span
+            aria-hidden="true"
+            className="bg-accent-gradient pointer-events-none absolute inset-y-1.5 left-1.5 rounded-xl shadow-glow transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              width: 'calc((100% - 0.75rem) / 5)',
+              transform: `translateX(${activeIndex * 100}%)`,
+            }}
+          />
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const active = id === tab;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => selectTab(id)}
+                className={cn(
+                  'relative z-10 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                  active ? 'text-accent-ink' : 'text-muted hover:text-ink',
+                )}
+              >
+                <Icon
+                  className={cn(
+                    'h-4 w-4 transition-transform duration-200',
+                    active ? 'scale-110 text-accent-ink' : 'text-muted',
+                  )}
                   aria-hidden="true"
-                  className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent"
                 />
-              ) : null}
-            </button>
-          );
-        })}
-      </nav>
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
-      <div key={tab} className="mt-6 animate-rise">
+      <div
+        key={tab}
+        className={cn(
+          'mt-6',
+          direction === 'forward' ? 'animate-tab-forward' : 'animate-tab-backward',
+        )}
+      >
         {tab === 'overview' ? (
           <OverviewTab
             snapshot={snapshot}

@@ -3,7 +3,7 @@
 **Date:** 2026-12-30
 **Scope:** Final verification pass after implementing all phases and fixing the last E2E/accessibility findings.
 **Rule followed:** Only commands actually run and their observed output are recorded below. Everything that could not be verified in this environment is listed explicitly in [Not verified here](#not-verified-here).
-**Update (2027-01-01):** Git history, additional bug fixes, and the GitHub Pages deployment are recorded in [Follow-up pass — 2027-01-01](#follow-up-pass--2027-01-01). The statements below about git, Vercel, and test counts describe the 2026-12-30 pass only.
+**Update (2027-01-01):** Git history, additional bug fixes, and the GitHub Pages deployment are recorded in [Follow-up pass — 2027-01-01](#follow-up-pass--2027-01-01). The statements below about git, Vercel, and test counts describe the 2026-12-30 pass only. The later UI redesign is recorded in [UI redesign pass — 2027-01-01](#ui-redesign-pass--2027-01-01).
 
 ---
 
@@ -241,3 +241,34 @@ Live checks run against the deployed site:
 - GitHub Actions test results on Linux were observed only as a passing job; the detailed test counts above are from the local Windows run.
 - A custom domain, renamed repository, or `<user>.github.io` user-site deployment (which would use `VITE_BASE_PATH=/`) was not deployed or tested.
 - The Supabase-mode build and the Vercel alternative deployment remain unverified on those platforms.
+
+---
+
+## UI redesign pass — 2027-01-01
+
+**Scope:** Visual and interaction redesign on branch `feature/ui-redesign`: bright light/dark design system, highlights slider under the navigation bar, charts, glass cards, CSS 3D accents, and tab transitions. No new npm dependencies were added.
+
+### Changes
+
+- **Design tokens and utilities (`src/styles/index.css`, `index.html`, `public/favicon.svg`):** bright violet/sky/mint/coral palette with cool paper-white light surfaces and deep indigo dark surfaces; matching chart colors, glass/gradient canvas utilities, bar/donut animation helpers, 3D orb and pointer-tilt utilities, directional tab keyframes, and a global `prefers-reduced-motion` override. Theme-color meta tags and a gradient split-mark favicon were updated to match.
+- **Highlights slider (`src/components/layout/HighlightsSlider.tsx`, mounted in `AppShell` above the routed page):** three illustrative slides, 6.5 s autoplay, pause/play, previous/next, dot buttons, hover/focus/hidden-tab pause, `aria-hidden`+`inert` inactive slides, pause control hidden and autoplay off under reduced motion.
+- **Charts (`src/components/charts/Charts.tsx`, `chartColors.ts`):** dependency-free accessible `DonutChart`, `DivergingBars`, and `PaidVsShareChart` using HTML legends/values and theme variables. Overview shows "Spending by member" and "Paid vs share"; Balances shows "Net balance by member"; Groups shows "Your balance by group" with exposure scaled within each group's own spending so currencies are never combined.
+- **Tab transitions (`GroupDetailPage.tsx`):** directional `animate-tab-forward` / `animate-tab-backward` panel animations and a sliding gradient pill indicator, preserving existing tab names, `?tab=` URL replacement, and E2E selectors.
+- **Restyling:** `AppShell`, `AuthLayout` (gradient mesh, CSS orbs, `TiltCard` preview), `LoginPage`, `AuthCard`, `AccountPage`, `GroupsPage`, `GroupCard`, `Button`, `Feedback`, `ExpensesTab`, `MembersTab`, and `SettingsTab` share the new bright tokens while preserving existing accessible names, visible copy, and functional behavior.
+
+### Local checks (on `feature/ui-redesign` working tree)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript + Lint | `npm run typecheck`, `npm run lint` | **Pass** — exit 0 (fixed a `react-refresh/only-export-components` lint error by moving chart color helpers to `chartColors.ts`) |
+| Unit + integration tests | `npm test` | **Pass** — 7 files, **77 tests passed** (35.47 s) |
+| Default production build (base `/`) | `npm run build` | **Pass** — exit 0; JS chunks `react` 256.85 kB (81.65 kB gzip), `index` 176.01 kB (43.17 kB gzip), `vendor` 169.96 kB (52.26 kB gzip); CSS `index` 57.30 kB (10.72 kB gzip), `vendor` 16.46 kB (10.11 kB gzip) |
+| Pages build (base `/splitly/`) | `$env:VITE_BASE_PATH='/splitly/'; npm run build` | **Pass** — `dist/index.html` references `/splitly/assets/...` and `/splitly/favicon.svg` |
+| Browser E2E + a11y + reduced motion | `$env:PLAYWRIGHT_CHANNEL='chrome'; npx playwright test --reporter=list` | **Pass** — **36 passed** (2.7 min), desktop Chromium and Pixel 7, including light/dark axe scans and reduced-motion run |
+| Interaction + visual QA (Playwright + system Chrome against local preview) | custom scripts (not committed) | Carousel: initial slide 1, dot navigation, next/previous, pause/play toggle, autoplay advances after 6.5 s with pointer outside, reduced-motion context hides pause and does not autoplay. Tabs: `animate-tab-forward` on Overview→Expenses and `animate-tab-backward` on return. Screenshots reviewed for login (light/dark), groups (light/dark, full page), group Overview/Balances/Expenses (light/dark), Account (light/dark), and mobile 390×844 login/groups/group. No page errors or console errors were reported. |
+
+### Accessibility and selector safeguards verified
+
+- Chart legends and chart rows use `div role="list"` / `div role="listitem"` (never `ul`/`li`), chart SVG has no `<text>`, and decorative shapes are `aria-hidden`, so existing `li` filters, `getByText`, and strict `Lisbon Trip` link queries are unaffected.
+- Contrast tokens and all six avatar tones meet WCAG AA (≥ 4.5:1) on both themes; axe scans in E2E pass on light and dark screens.
+- The carousel contains no headings or colliding call-to-action names, and its pause control is absent under `prefers-reduced-motion: reduce`.
