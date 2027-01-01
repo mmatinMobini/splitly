@@ -381,3 +381,4 @@ Change `VITE_BASE_PATH` in the workflow (or set it to `/`) for a renamed reposit
 - [`docs/phase-1-plan.md`](docs/phase-1-plan.md) — product decisions (D1–D6), permission matrix, functional requirements, business invariants, state models, and the architecture that was implemented.
 - [`docs/verification.md`](docs/verification.md) — exact commands, results, and known gaps from the latest verification run.
 - [`docs/resume-bullets.md`](docs/resume-bullets.md) — portfolio/resume bullets grounded only in implemented and verified work.
+- [`CHANGELOG.md`](CHANGELOG.md) — release history, starting with version 0.2.0.

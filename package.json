@@ -1,7 +1,7 @@
 {
   "name": "splitly",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Splitly — a mobile-first expense sharing app for friends.",
   "type": "module",
   "scripts": {
