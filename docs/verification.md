@@ -3,6 +3,7 @@
 **Date:** 2026-12-30
 **Scope:** Final verification pass after implementing all phases and fixing the last E2E/accessibility findings.
 **Rule followed:** Only commands actually run and their observed output are recorded below. Everything that could not be verified in this environment is listed explicitly in [Not verified here](#not-verified-here).
+**Update (2027-01-01):** Git history, additional bug fixes, and the GitHub Pages deployment are recorded in [Follow-up pass — 2027-01-01](#follow-up-pass--2027-01-01). The statements below about git, Vercel, and test counts describe the 2026-12-30 pass only.
 
 ---
 
@@ -170,3 +171,73 @@ Then smoke-test in a browser with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KE
 - Record a settlement from one account and confirm/reject it from the other; verify pending settlements do not move balances.
 - Confirm realtime updates arrive in the second browser with private channels enabled, and that duplicate/out-of-order signals only cause refetches.
 - With the anon key, verify via REST/PostgREST that a non-member cannot read another group's rows or write directly to `expenses`, `expense_shares`, or `settlements`.
+
+---
+
+## Follow-up pass — 2027-01-01
+
+**Scope:** Bug fixes found while preparing a self-hosted deployment, test hardening, and live verification of the GitHub Pages site.
+
+### Repository and branches
+
+The project is now a public GitHub repository: **https://github.com/mmatinMobini/splitly**
+
+| Branch | Purpose | Head commit |
+| --- | --- | --- |
+| `main` | Baseline plus `--no-ff` merges of every fix and the deployment config | `247a085` |
+| `fix/base-path-aware-app-urls` | Base-path-aware auth redirect and invite URL helpers | `4e05ec3` |
+| `fix/test-timeout-hardening` | Async query and test timeout hardening for parallel jsdom workers | `108b729` |
+| `fix/signup-confirmation-next` | Preserve `?next=` through sign-up email confirmation redirect | `f028b2d` |
+| `deploy/github-pages` | GitHub Pages workflow, `VITE_BASE_PATH` support, router basename, docs | `94f4825` |
+
+### Bugs fixed
+
+1. **Redirects and invite links dropped the deploy base path.**
+   - *Reproduced by inspection:* the app was going to be served from `/splitly/`, but sign-up `emailRedirectTo`, password-reset `redirectTo`, and generated invite links all used root-relative or bare `window.location.origin` URLs, so they pointed at `/login`, `/reset-password`, and `/join/<token>` outside the project site.
+   - *Fix:* new `src/lib/appUrls.ts` (`withBasePath`, `absoluteAppUrl`, `routerBasename`) built on `import.meta.env.BASE_URL`; `SignUpPage`, `SupabaseRepository.requestPasswordReset`, and `InviteDialog` now use it. Unit tests in `src/lib/appUrls.test.ts` (5 tests) cover `/`, `/splitly/`, messy base strings, the default Vite base, and router basename normalization.
+   - *Live guard:* the deployed site check confirmed generated invite links have the form `https://mmatinmobini.github.io/splitly/join/<64 hex chars>`.
+2. **Full test runs flaked under parallel CPU load.**
+   - *Reproduced:* two concurrent `npx vitest run --reporter=verbose` runs on this 4-CPU machine both failed in `AuthFlows.test.tsx` with `TestingLibraryElementError: Unable to find role="heading" and name "Your groups"` / `"Lisbon Trip"` — the default 1 s Testing Library `asyncUtilTimeout` and 5 s Vitest timeout expired under contention.
+   - *Fix:* `src/test/setup.ts` sets `configure({ asyncUtilTimeout: 5000 })`; `vite.config.ts` sets `testTimeout: 15000` with a comment.
+   - *Guard:* two concurrent full runs then both exited 0 with 68/68 passing (47.02 s and 46.87 s). Later full run after all changes: 7 files, **77/77 passed**.
+3. **Email confirmation discarded the post-login destination.**
+   - *Reproduced by inspection:* `SignUpPage` sent `emailRedirectTo` to `/login`, dropping the `?next=` parameter (used for group invite links) even though the confirmation screen links and the Supabase Auth flow preserve `next`.
+   - *Fix:* `emailRedirectTo` is now `absoluteAppUrl(buildLoginPath(next))`; the "Already have an account?" link reuses `buildLoginPath(next)`. Tests in `src/lib/navigation.test.ts` (4 tests) cover round-tripping, base-path composition (`https://mmatinmobini.github.io/splitly/login?next=%2Fjoin%2Ftoken-123`), rejection of external/malformed `next` targets, and invite-path detection.
+   - *Not live-verified:* actual confirmation email delivery still requires a hosted Supabase project.
+
+### Local checks (after all fixes, on `main`)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript + Lint | `npm run typecheck`, `npm run lint` | **Pass** — exit 0 |
+| Unit + integration tests | `npm test` | **Pass** — 7 files, **77 tests passed** (49.68 s) |
+| Default production build (base `/`) | `npm run build` | **Pass** — exit 0 |
+| Pages build (base `/splitly/`) | `$env:VITE_BASE_PATH='/splitly/'; npm run build` | **Pass** — `dist/index.html` references `/splitly/assets/...` and `/splitly/favicon.svg` |
+| Browser E2E + a11y | `$env:PLAYWRIGHT_CHANNEL='chrome'; npx playwright test --reporter=list` | **Pass** — **36 passed** (3.0 min), run against the default-base preview build |
+
+### GitHub Pages deployment
+
+- Repository Pages was enabled with `build_type=workflow` (`gh api --method POST repos/mmatinMobini/splitly/pages -f build_type=workflow`).
+- `.github/workflows/deploy-pages.yml` runs on pushes to `main` (and `workflow_dispatch`): `npm ci` → `npm run lint` → `npm test` → `npm run build` with `VITE_BASE_PATH=/splitly/` → copy `dist/index.html` to `dist/404.html` → configure, upload, and deploy with the official Pages actions. Supabase vars are read from repository variables and are currently unset, so the deployment runs in Demo mode.
+- Workflow run **`53104538614`** on commit `247a085`: **success** — build job 32 s, deploy job 10 s.
+- **Live site:** https://mmatinmobini.github.io/splitly/
+
+Live checks run against the deployed site:
+
+| Check | Observed |
+| --- | --- |
+| `GET /splitly/` | HTTP 200, references `/splitly/assets/index-*.js` |
+| `GET /splitly/favicon.svg` | HTTP 200 |
+| `GET /splitly/login` and `GET /splitly/groups/g-lisbon?tab=expenses` | HTTP 404 with the SPA shell (`id="root"`, `/splitly/assets/`), which is expected: GitHub Pages serves `404.html` as the fallback document |
+| Browser check (Playwright + system Chrome) on `/splitly/login` | Login screen renders from the 404 fallback; demo sign-in navigates to `https://mmatinmobini.github.io/splitly/groups` |
+| Group navigation and hard refresh of `/splitly/groups/g-lisbon?tab=settings` | Group page ("Lisbon Trip") renders and URL stays under `/splitly/` |
+| Invite link generation on the live site | `https://mmatinmobini.github.io/splitly/join/<64 hex chars>` |
+| `/splitly/account` then Sign out | Profile renders; sign-out lands on `https://mmatinmobini.github.io/splitly/login` |
+| Browser console/page errors during the live check | None (ignoring the expected document 404 status for deep-link navigations) |
+
+### Still not verified in this pass
+
+- Live Supabase mode on the deployed site: no hosted project credentials exist, the workflow variables are unset, and the live checks above ran entirely in Demo mode. Email confirmation/reset redirects and invite links under Supabase Auth must be smoke-tested once real credentials are configured (redirect allow-list must include `https://mmatinmobini.github.io/splitly/**`, including `/splitly/reset-password` and `/splitly/login`).
+- GitHub Actions test results on Linux were observed only as a passing job; the detailed test counts above are from the local Windows run.
+- A custom domain, renamed repository, or `<user>.github.io` user-site deployment (which would use `VITE_BASE_PATH=/`) was not deployed or tested.
+- The Supabase-mode build and the Vercel alternative deployment remain unverified on those platforms.
