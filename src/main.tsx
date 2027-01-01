@@ -7,6 +7,7 @@ import '@fontsource/instrument-serif/400-italic.css';
 import './styles/index.css';
 import App from './App';
 import { AppProviders } from './app/AppProviders';
+import { routerBasename } from './lib/appUrls';
 
 const container = document.getElementById('root');
 if (!container) {
@@ -16,7 +17,7 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <AppProviders>
-      <BrowserRouter>
+      <BrowserRouter basename={routerBasename()}>
         <App />
       </BrowserRouter>
     </AppProviders>

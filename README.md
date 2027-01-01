@@ -34,7 +34,7 @@ Splitly is a portfolio project built to production standards: an integer-only fi
 | Unit/integration tests | Vitest, React Testing Library, jest-dom, user-event |
 | End-to-end & a11y tests | Playwright, `@axe-core/playwright` |
 | Lint | ESLint 10, typescript-eslint, react-hooks, react-refresh |
-| Deployment | Vercel (`vercel.json`) |
+| Deployment | GitHub Pages via GitHub Actions (`deploy-pages.yml`); `vercel.json` kept as an alternative |
 
 No Redux/Zustand, no component library, no CSS-in-JS.
 
@@ -152,10 +152,10 @@ The anon key is a public client key; all protection comes from Row Level Securit
    npm run db:types
    ```
 4. In **Authentication → URL Configuration**:
-   - Set **Site URL** to your app origin.
-   - Add redirect URLs: `http://localhost:5173/**`, your Vercel preview/production domains, and specifically `/reset-password` on each origin (password reset emails redirect there).
-   - Email confirmation is enabled by default in Supabase. With confirmation on, the sign-up screen tells the user to check their inbox. To test locally you can disable “Confirm email”, but `emailRedirectTo` already preserves `?next=` paths (including group invitation links).
-5. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` locally and on Vercel, then restart/redeploy.
+   - Set **Site URL** to your app origin (for this repo's GitHub Pages site, `https://<user>.github.io/splitly/`).
+   - Add redirect URLs: `http://localhost:5173/**`, `https://<user>.github.io/splitly/**` (including `/splitly/reset-password` and `/splitly/login`), and any Vercel/custom domains you use.
+   - Email confirmation is enabled by default in Supabase. With confirmation on, the sign-up screen tells the user to check their inbox. To test locally you can disable “Confirm email”; `emailRedirectTo` carries the `?next=` path (including group invitation links) so confirmation returns users to where they were headed.
+5. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` locally, in GitHub repository **Variables** for the Pages workflow, and/or in Vercel, then restart or redeploy.
 
 ### Database model at a glance
 
@@ -307,6 +307,7 @@ Deliberately **not** in v1: leaving a group, removing members, ownership transfe
 | Expense form model | Vitest | `src/features/expenses/expenseFormModel.test.ts` | Building splits from form state, participant selection, distribute-evenly, validation errors, Toman decimal rejection |
 | Repository behaviour | Vitest | `src/data/mock/MockRepository.test.ts` | Auth, groups, invitations (expiry, single use, revoke, hash-only storage), expenses (version conflict, soft delete, idempotency), settlements (counterparty confirmation rules, immutability), permissions |
 | UI integration flows | Vitest + RTL | `src/features/auth/AuthFlows.test.tsx`, `src/features/groups/GroupFlows.test.tsx` | Realistic multi-step flows through the real router/providers/repository: login redirect + demo quick-fill, bad credentials, invite join as Mia (single use), group create/open, add/edit/delete expense, stale-version conflict + reload, confirm/record settlement, offline save blocking, owner settings/invites, non-owner read-only notice |
+| URL, navigation & redirect helpers | Vitest | `src/lib/appUrls.test.ts`, `src/lib/navigation.test.ts` | Base-path-aware auth/invite URLs for GitHub Pages project sites (`/splitly/`), `?next=` round-tripping and rejection of external targets, signup confirmation redirect composition |
 | Browser E2E + accessibility | Playwright + axe | `e2e/auth.spec.ts`, `e2e/expenses.spec.ts`, `e2e/balances.spec.ts`, `e2e/groups.spec.ts` | Desktop Chromium and Pixel 7 projects: auth + validation + demo sign-up, route protection, expenses (equal remainder, exact split, edit/delete, offline, cross-tab live sync), settlements (confirm, record/cancel, suggested prefill, overpayment warning that still allows saving), group creation (Toman), invite link format + revoke + revoked link rejection, owner rename vs non-owner, copy summary, tabs, automatable WCAG A/AA checks (light + dark) |
 
 Unit/integration tests run against the demo repository in jsdom. Playwright tests run against the production build served by `vite preview`. Multi-user scenarios are covered at the repository and RTL integration level; Playwright uses the seeded counterparty state and cross-tab syncing because separate browser contexts do not share the demo `localStorage` database.
@@ -315,7 +316,33 @@ See [`docs/verification.md`](docs/verification.md) for the exact commands and ou
 
 ---
 
-## Deployment (Vercel)
+## Deployment (GitHub Pages — self-hosted)
+
+**Live site:** https://mmatinmobini.github.io/splitly/
+
+The app is deployed as a static site by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on every push to `main`:
+
+1. Install with `npm ci`, lint, run the Vitest suite, and build (`npm run build` type-checks first).
+2. Build with `VITE_BASE_PATH=/splitly/` so Vite emits assets under `/splitly/` and `import.meta.env.BASE_URL` carries the base path. `BrowserRouter` uses the same base as its `basename`, and auth redirects and invite links are generated with `absoluteAppUrl()` so they keep the base path too.
+3. Copy `dist/index.html` to `dist/404.html` so GitHub Pages serves the SPA shell for deep links like `/splitly/groups/:id` and `/splitly/join/:token` on a hard refresh.
+4. Upload the `dist` artifact and deploy with the official Pages actions.
+
+**Supabase mode is optional.** Set repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Settings → Secrets and variables → Actions → Variables**; when they are unset, the live site runs in Demo mode. In Supabase Auth, add `https://<user>.github.io/splitly/**` (including `/splitly/reset-password`) as redirect URLs.
+
+To reproduce the Pages build locally:
+
+```powershell
+$env:VITE_BASE_PATH = '/splitly/'
+npm run build
+Copy-Item dist\index.html dist\404.html
+npm run preview   # serves at http://localhost:4173/splitly/
+```
+
+Change `VITE_BASE_PATH` in the workflow (or set it to `/`) for a renamed repository, a custom domain, or a `<user>.github.io` user site. E2E keeps running against the root-base build served by `vite preview`.
+
+---
+
+## Deployment (Vercel — alternative)
 
 `vercel.json` configures the Vite framework preset, `npm run build`, `dist` output, and an SPA rewrite so deep links like `/groups/:id` and `/join/:token` resolve to `index.html`.
 
