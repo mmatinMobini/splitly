@@ -272,3 +272,13 @@ Live checks run against the deployed site:
 - Chart legends and chart rows use `div role="list"` / `div role="listitem"` (never `ul`/`li`), chart SVG has no `<text>`, and decorative shapes are `aria-hidden`, so existing `li` filters, `getByText`, and strict `Lisbon Trip` link queries are unaffected.
 - Contrast tokens and all six avatar tones meet WCAG AA (≥ 4.5:1) on both themes; axe scans in E2E pass on light and dark screens.
 - The carousel contains no headings or colliding call-to-action names, and its pause control is absent under `prefers-reduced-motion: reduce`.
+
+### GitHub Pages deployment and live checks
+
+- Merge commit **`2dc559f`** on `main` (`merge: bright UI redesign with charts, highlights slider, and tab transitions`); `feature/ui-redesign` was pushed at `12c6eb3`. README and verification docs were updated before the merge.
+- Workflow run **`53115572449`** (`Deploy to GitHub Pages`): **success** in 43 s. The deployed asset hashes (`index-BF_ky3K1.js`, `index-CNp9KOuG.css`, `vendor-Cl5BsJtr.js`) match the local `VITE_BASE_PATH=/splitly/` build.
+- Live checks against https://mmatinmobini.github.io/splitly/ with Playwright + system Chrome:
+  - `/splitly/` returns HTTP 200 with light/dark `theme-color` metas, `/splitly/favicon.svg` (HTTP 200), and `/splitly/assets/...` references.
+  - Existing live check passed: deep-link `/splitly/login`, demo sign-in → `/splitly/groups`, group navigation, hard refresh on `/splitly/groups/g-lisbon?tab=settings`, invite link `https://mmatinmobini.github.io/splitly/join/<64 hex>`, `/splitly/account`, and sign-out → `/splitly/login`.
+  - Redesign-specific live check passed with no browser console/page errors (ignoring expected deep-link document 404 statuses): login headline "Zero mental math." visible; carousel region "Splitly highlights" with pause control present; groups "Your balance by group" chart; Overview "Spending by member" and "Paid vs share" charts; Balances "Net balance by member" chart; Account dark-theme switch produces body background `rgb(10, 15, 31)`.
+- A docs-only commit recording these results was pushed to `main` after verification.
