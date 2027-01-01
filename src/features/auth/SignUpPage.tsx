@@ -12,7 +12,7 @@ import { Input } from '../../components/ui/Field';
 import { PasswordInput } from '../../components/ui/PasswordInput';
 import { InlineNotice } from '../../components/ui/Feedback';
 import { absoluteAppUrl } from '../../lib/appUrls';
-import { isJoinNext, safeNextPath } from '../../lib/navigation';
+import { buildLoginPath, isJoinNext, safeNextPath } from '../../lib/navigation';
 import { AuthHeading, AuthSuccess, FormError } from './AuthCard';
 import { signUpSchema, type SignUpValues } from './authSchemas';
 
@@ -42,7 +42,9 @@ export function SignUpPage() {
         email: values.email,
         password: values.password,
         emailRedirectTo:
-          typeof window !== 'undefined' ? absoluteAppUrl('/login') : undefined,
+          typeof window !== 'undefined'
+            ? absoluteAppUrl(buildLoginPath(next))
+            : undefined,
       });
       if (result.requiresEmailConfirmation) {
         setPendingEmail(values.email.trim().toLowerCase());
@@ -147,7 +149,7 @@ export function SignUpPage() {
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{' '}
         <Link
-          to={`/login?next=${encodeURIComponent(next)}`}
+          to={buildLoginPath(next)}
           className="rounded font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Sign in
