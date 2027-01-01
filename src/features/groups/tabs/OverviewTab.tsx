@@ -8,6 +8,8 @@ import {
 import { formatDateLabel } from '../../../lib/cn';
 import { Avatar, Badge, EmptyState } from '../../../components/ui/Feedback';
 import { Button } from '../../../components/ui/Button';
+import { DonutChart, PaidVsShareChart } from '../../../components/charts/Charts';
+import { chartColor } from '../../../components/charts/chartColors';
 
 interface OverviewTabProps {
   snapshot: GroupSnapshot;
@@ -36,12 +38,23 @@ function StatCard({
         : tone === 'accent'
           ? 'text-accent'
           : 'text-ink';
+  const accentClass =
+    tone === 'positive'
+      ? 'bg-[linear-gradient(90deg,var(--positive),var(--mint))]'
+      : tone === 'negative'
+        ? 'bg-[linear-gradient(90deg,var(--negative),var(--coral))]'
+        : tone === 'accent'
+          ? 'bg-accent-gradient'
+          : 'bg-[linear-gradient(90deg,var(--sky),var(--accent))]';
   return (
-    <div className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5">
+    <div className="relative overflow-hidden rounded-3xl border border-line bg-surface/85 p-4 shadow-card backdrop-blur-xl sm:p-5">
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${accentClass}`} />
       <p className="text-[0.68rem] font-bold tracking-[0.12em] text-muted uppercase">
         {label}
       </p>
-      <p className={`tabular mt-2 text-[1.35rem] leading-tight font-bold tracking-[-0.02em] sm:text-2xl ${toneClass}`}>
+      <p
+        className={`tabular mt-2 text-[1.35rem] leading-tight font-bold tracking-[-0.02em] sm:text-2xl ${toneClass}`}
+      >
         {value}
       </p>
       {sub ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{sub}</p> : null}
@@ -82,13 +95,51 @@ export function OverviewTab({
   const netLabel =
     netMinor > 0 ? 'You are owed' : netMinor < 0 ? 'You owe' : 'All settled';
 
+  const memberChartRows = financials.members.map((row, index) => ({
+    ...row,
+    name: nameOf(row.userId),
+    color: chartColor(index),
+  }));
+
+  const hasSpending = financials.totalExpensesMinor > 0;
+
+  const donutSegments = memberChartRows
+    .filter((row) => row.shareMinor > 0)
+    .map((row) => ({
+      key: row.userId,
+      label: row.name,
+      value: row.shareMinor,
+      displayValue: formatMoney(row.shareMinor, group.currency),
+      color: row.color,
+    }));
+
+  const donutAriaLabel = `Share of spending by member (${group.currency}): ${donutSegments
+    .map((segment) => `${segment.label} ${segment.displayValue}`)
+    .join(', ')}`;
+
+  const paidShareItems = memberChartRows.map((row) => ({
+    key: row.userId,
+    label: row.name,
+    paid: row.paidMinor,
+    share: row.shareMinor,
+    paidLabel: formatMoney(row.paidMinor, group.currency),
+    shareLabel: formatMoney(row.shareMinor, group.currency),
+  }));
+
+  const paidShareAriaLabel = `Amounts paid and owed by member (${group.currency}): ${memberChartRows
+    .map(
+      (row) =>
+        `${row.name} paid ${formatMoney(row.paidMinor, group.currency)}, share ${formatMoney(row.shareMinor, group.currency)}`,
+    )
+    .join('; ')}`;
+
   return (
     <div className="space-y-6">
       {pendingForMe.length > 0 ? (
         <button
           type="button"
           onClick={() => onGoToTab('balances')}
-          className="flex w-full items-center gap-3 rounded-3xl border border-warning/30 bg-warning-soft px-4 py-3.5 text-left transition-[filter] hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-5"
+          className="flex w-full items-center gap-3 rounded-3xl border border-warning/30 bg-warning-soft px-4 py-3.5 text-left shadow-card transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:px-5"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-surface/70 text-warning">
             <BellRing className="h-4 w-4" aria-hidden="true" />
@@ -147,10 +198,64 @@ export function OverviewTab({
         </div>
       </section>
 
+      <section aria-labelledby="overview-charts-heading" className="grid gap-4 lg:grid-cols-2">
+        <h2 id="overview-charts-heading" className="sr-only">
+          Spending breakdown
+        </h2>
+        {hasSpending ? (
+          <>
+            <article className="rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-[1.65rem] leading-none text-ink">
+                  Spending by member
+                </h3>
+                <Badge tone="accent">Share</Badge>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                How this group&rsquo;s recorded expenses are divided between members.
+              </p>
+              <DonutChart
+                className="mt-5"
+                segments={donutSegments}
+                centerValue={formatMoney(financials.totalExpensesMinor, group.currency)}
+                centerLabel="Total"
+                ariaLabel={donutAriaLabel}
+              />
+            </article>
+            <article className="rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-[1.65rem] leading-none text-ink">
+                  Paid vs share
+                </h3>
+                <Badge tone="neutral">Per member</Badge>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                What each member covered compared with their share of the costs.
+              </p>
+              <PaidVsShareChart
+                className="mt-4"
+                items={paidShareItems}
+                ariaLabel={paidShareAriaLabel}
+              />
+            </article>
+          </>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-line bg-surface/70 p-6 text-center lg:col-span-2">
+            <p className="text-sm font-bold text-ink">
+              Charts appear once there is an expense
+            </p>
+            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted">
+              Add the first shared cost and Splitly will chart who paid what and how the
+              group&rsquo;s spending is divided.
+            </p>
+          </div>
+        )}
+      </section>
+
       <div className="grid gap-6 xl:grid-cols-[1.05fr_1fr]">
         <section
           aria-labelledby="overview-settlements-heading"
-          className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          className="rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -180,7 +285,7 @@ export function OverviewTab({
                 {financials.suggestions.map((suggestion, index) => (
                   <li
                     key={`${suggestion.fromUserId}-${suggestion.toUserId}-${index}`}
-                    className="flex flex-wrap items-center gap-3 rounded-2xl border border-line/80 bg-surface-2/40 px-3.5 py-3"
+                    className="flex flex-wrap items-center gap-3 rounded-2xl border border-line/80 bg-surface-2/50 px-3.5 py-3"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <Avatar
@@ -230,7 +335,7 @@ export function OverviewTab({
 
         <section
           aria-labelledby="overview-recent-heading"
-          className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          className="rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6"
         >
           <div className="flex items-center justify-between gap-3">
             <h2

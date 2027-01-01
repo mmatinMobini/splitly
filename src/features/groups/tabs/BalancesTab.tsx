@@ -26,6 +26,7 @@ import { getSettlementPermissions } from '../../../domain/permissions';
 import { formatDateTimeLabel } from '../../../lib/cn';
 import { Button } from '../../../components/ui/Button';
 import { Avatar, Badge, type BadgeTone } from '../../../components/ui/Feedback';
+import { DivergingBars } from '../../../components/charts/Charts';
 
 interface BalancesTabProps {
   snapshot: GroupSnapshot;
@@ -67,6 +68,39 @@ export function BalancesTab({
   const orderedSettlements = [...settlements].sort((a, b) =>
     b.createdAt.localeCompare(a.createdAt),
   );
+
+  const netBalanceItems = financials.members.map((row) => {
+    const isYou = row.userId === currentUserId;
+    return {
+      key: row.userId,
+      label: nameOf(row.userId),
+      sublabel:
+        row.netMinor > 0
+          ? isYou
+            ? 'are owed'
+            : 'is owed'
+          : row.netMinor < 0
+            ? isYou
+              ? 'owe'
+              : 'owes'
+            : 'settled',
+      value: row.netMinor,
+      displayValue:
+        row.netMinor === 0
+          ? formatMoney(0, group.currency)
+          : formatMoney(row.netMinor, group.currency, { plus: true }),
+    };
+  });
+  const netBalanceAriaLabel = `Net balance by member in ${group.currency}: ${financials.members
+    .map(
+      (row) =>
+        `${nameOf(row.userId)} ${
+          row.netMinor === 0
+            ? 'settled'
+            : formatMoney(row.netMinor, group.currency, { plus: true })
+        }`,
+    )
+    .join(', ')}`;
 
   async function resolve(settlement: Settlement, action: SettlementAction) {
     if (!online) {
@@ -168,18 +202,35 @@ export function BalancesTab({
 
       <section
         aria-labelledby="balances-ledger-heading"
-        className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6"
       >
-        <h2
-          id="balances-ledger-heading"
-          className="font-display text-[1.75rem] leading-none text-ink"
-        >
-          Member balances
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2
+            id="balances-ledger-heading"
+            className="font-display text-[1.75rem] leading-none text-ink"
+          >
+            Member balances
+          </h2>
+          <Badge tone="accent">Net position</Badge>
+        </div>
         <p className="mt-2 text-xs leading-relaxed text-muted">
           Net balance = expenses paid − share of expenses + confirmed payments sent −
           confirmed payments received. Positive means the member is owed money.
         </p>
+
+        <div className="mt-4 rounded-2xl border border-line/70 bg-surface-2/40 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h3 className="text-sm font-bold text-ink">Net balance by member</h3>
+            <p aria-hidden="true" className="text-xs font-semibold text-muted">
+              ← Owes · Owed →
+            </p>
+          </div>
+          <DivergingBars
+            className="mt-3.5"
+            items={netBalanceItems}
+            ariaLabel={netBalanceAriaLabel}
+          />
+        </div>
 
         {/* Keyboard users can focus the scroll container to pan the compact table on small screens. */}
         <div

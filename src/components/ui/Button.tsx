@@ -13,13 +13,13 @@ export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-accent-ink shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_10px_20px_-12px_color-mix(in_srgb,var(--accent)_70%,transparent)] hover:brightness-110 active:brightness-95',
+    'bg-accent-gradient text-accent-ink shadow-glow hover:brightness-110 active:scale-[0.98] active:brightness-95',
   secondary:
-    'border border-line bg-surface text-ink hover:bg-surface-2 active:bg-surface-2',
+    'border border-line bg-surface text-ink hover:border-accent/35 hover:bg-surface-2 active:bg-surface-2',
   ghost: 'text-ink hover:bg-surface-2 active:bg-surface-2',
   subtle: 'bg-surface-2 text-ink hover:brightness-[0.97] dark:hover:brightness-110',
   danger:
-    'bg-negative text-white hover:brightness-110 active:brightness-95 dark:text-[#1d0b07]',
+    'bg-negative text-white hover:brightness-110 active:scale-[0.98] active:brightness-95 dark:text-[#1d0b07]',
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -53,7 +53,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center font-semibold tracking-[-0.01em] transition-[filter,background-color,transform,opacity] duration-150 select-none disabled:opacity-55 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+        'inline-flex items-center justify-center font-semibold tracking-[-0.01em] transition-[filter,background-color,border-color,transform,opacity] duration-150 select-none disabled:scale-100 disabled:opacity-55 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
         VARIANTS[variant],
         SIZES[size],
         className,

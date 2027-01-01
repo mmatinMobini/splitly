@@ -204,8 +204,12 @@ export function SettingsTab({
     <div className="space-y-6">
       <section
         aria-labelledby="settings-general-heading"
-        className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="relative overflow-hidden rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6"
       >
+        <span
+          aria-hidden="true"
+          className="bg-accent-gradient pointer-events-none absolute -top-16 -right-12 h-40 w-40 rounded-full opacity-15 blur-2xl"
+        />
         <h2
           id="settings-general-heading"
           className="font-display text-[1.75rem] leading-none text-ink"
@@ -308,7 +312,7 @@ export function SettingsTab({
 
       <section
         aria-labelledby="settings-invitations-heading"
-        className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="rounded-3xl border border-line bg-surface/85 p-5 shadow-card backdrop-blur-xl sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -387,7 +391,7 @@ export function SettingsTab({
         ) : null}
       </section>
 
-      <section className="rounded-3xl border border-line/80 bg-surface/60 px-5 py-4 text-xs leading-relaxed text-muted">
+      <section className="rounded-3xl border border-line/80 bg-surface-2/50 px-5 py-4 text-xs leading-relaxed text-muted">
         <p className="font-bold text-ink">Not in this version</p>
         <p className="mt-1">
           Leaving a group, removing members, transferring ownership, deleting a group, and

@@ -14,6 +14,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-positive: var(--positive);
@@ -23,66 +24,112 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-focus: var(--focus);
+  --color-violet: var(--violet);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-coral: var(--coral);
+  --color-amber: var(--amber);
+  --color-pink: var(--pink);
 
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
+  --shadow-glow: var(--shadow-glow);
 
-  --animate-rise: rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise: rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade: fade 0.2s ease-out both;
   --animate-sheet: sheet 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-toast: toast 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scale-in: scale-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-tab-forward: tab-forward 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-tab-backward: tab-backward 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-spin-slow: spin-slow 24s linear infinite;
 }
 
 :root {
   color-scheme: light;
 
-  --bg: #f3efe6;
-  --surface: #fffdf9;
-  --surface-2: #eae4d7;
-  --ink: #17201b;
-  --muted: #525d56;
-  --line: #d9d1c1;
-  --accent: #1e5b44;
-  --accent-ink: #fffdf9;
-  --accent-soft: #dfece4;
-  --positive: #1a6547;
-  --positive-soft: #e2f0e8;
-  --negative: #9c3a2b;
-  --negative-soft: #f7e5df;
-  --warning: #7a4f0d;
-  --warning-soft: #f7ecd4;
-  --focus: #1d5fbf;
-  --scrim: rgba(15, 22, 18, 0.46);
-  --shadow-card: 0 1px 2px rgba(23, 32, 27, 0.04),
-    0 14px 34px -16px rgba(23, 32, 27, 0.18);
-  --shadow-float: 0 2px 6px rgba(23, 32, 27, 0.06),
-    0 28px 60px -24px rgba(23, 32, 27, 0.32);
+  --bg: #f6f8ff;
+  --surface: #ffffff;
+  --surface-2: #edf1ff;
+  --ink: #141b3d;
+  --muted: #4f5c7a;
+  --line: #d6ddf5;
+  --accent: #5b3df5;
+  --accent-2: #4338ca;
+  --accent-ink: #ffffff;
+  --accent-soft: #ebe7ff;
+  --positive: #0a7550;
+  --positive-soft: #d5f7e7;
+  --negative: #b91f45;
+  --negative-soft: #ffe1e9;
+  --warning: #8a5300;
+  --warning-soft: #ffefcc;
+  --focus: #1d4ed8;
+
+  /* Vivid decorative + data colours */
+  --violet: #7c5cff;
+  --sky: #2ea8ff;
+  --mint: #12c48b;
+  --coral: #ff6b7d;
+  --amber: #ffb020;
+  --pink: #ff5fa2;
+  --chart-1: #5b3df5;
+  --chart-2: #0ea5e9;
+  --chart-3: #ff5c7a;
+  --chart-4: #f59e0b;
+  --chart-5: #10b981;
+  --chart-6: #ec4899;
+
+  --scrim: rgba(17, 24, 58, 0.48);
+  --shadow-card: 0 1px 2px rgba(28, 39, 94, 0.05),
+    0 16px 34px -20px rgba(63, 70, 160, 0.28);
+  --shadow-float: 0 2px 8px rgba(28, 39, 94, 0.06),
+    0 30px 64px -24px rgba(63, 70, 160, 0.38);
+  --shadow-glow: 0 18px 48px -18px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0d1210;
-  --surface: #141b18;
-  --surface-2: #1c2622;
-  --ink: #eef3ee;
-  --muted: #9eaba3;
-  --line: #2a3631;
-  --accent: #7ad3a9;
-  --accent-ink: #07130d;
-  --accent-soft: #1a3128;
-  --positive: #7ad3a9;
-  --positive-soft: #163024;
-  --negative: #f49c8c;
-  --negative-soft: #3a1e19;
-  --warning: #f1c27a;
-  --warning-soft: #372b18;
+  --bg: #0a0f1f;
+  --surface: #121a31;
+  --surface-2: #1c2745;
+  --ink: #eef2ff;
+  --muted: #a9b6d9;
+  --line: #2b3960;
+  --accent: #9b8cff;
+  --accent-2: #b7a8ff;
+  --accent-ink: #140b3d;
+  --accent-soft: #261e57;
+  --positive: #5fe3b0;
+  --positive-soft: #0f3a2d;
+  --negative: #ff94ad;
+  --negative-soft: #431a27;
+  --warning: #ffd17a;
+  --warning-soft: #3e2d12;
   --focus: #8ab4ff;
-  --scrim: rgba(0, 0, 0, 0.62);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03),
-    0 18px 40px -18px rgba(0, 0, 0, 0.65);
-  --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 32px 64px -20px rgba(0, 0, 0, 0.75);
+
+  --violet: #a78bfa;
+  --sky: #67c8ff;
+  --mint: #5fe3b0;
+  --coral: #ff8fa3;
+  --amber: #ffd17a;
+  --pink: #ff8ad4;
+  --chart-1: #9b8cff;
+  --chart-2: #56ccf2;
+  --chart-3: #ff8fa3;
+  --chart-4: #ffd166;
+  --chart-5: #5fe3b0;
+  --chart-6: #ff8ad4;
+
+  --scrim: rgba(3, 6, 18, 0.7);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 20px 44px -22px rgba(0, 0, 0, 0.75);
+  --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 34px 70px -24px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 18px 48px -18px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 @layer base {
@@ -165,10 +212,25 @@
     text-wrap: balance;
   }
 
+  .bg-accent-gradient {
+    background-image: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  }
+
   .bg-canvas-glow {
+    background-color: var(--bg);
     background-image:
-      radial-gradient(1100px 520px at 85% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
-      radial-gradient(900px 460px at -10% 0%, color-mix(in srgb, var(--warning) 8%, transparent), transparent 60%);
+      radial-gradient(980px 540px at 94% -10%, color-mix(in srgb, var(--violet) 18%, transparent), transparent 64%),
+      radial-gradient(860px 500px at -8% 0%, color-mix(in srgb, var(--sky) 15%, transparent), transparent 62%),
+      radial-gradient(760px 480px at 48% 112%, color-mix(in srgb, var(--pink) 10%, transparent), transparent 64%);
+  }
+
+  .bg-hero-mesh {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 66%),
+      radial-gradient(560px 440px at 88% 18%, color-mix(in srgb, var(--sky) 26%, transparent), transparent 64%),
+      radial-gradient(620px 480px at 62% 96%, color-mix(in srgb, var(--pink) 22%, transparent), transparent 66%),
+      radial-gradient(420px 340px at 24% 82%, color-mix(in srgb, var(--amber) 20%, transparent), transparent 66%);
   }
 
   .skeleton {
@@ -199,6 +261,77 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+
+  .bar-anim {
+    animation: bar-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: left center;
+  }
+
+  .bar-rise {
+    animation: bar-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: bottom center;
+  }
+
+  .donut-anim {
+    animation: donut-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Pointer-driven 3D tilt (see TiltCard). */
+  .tilt-card {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+
+  /* Translucent card surface used on bright dashboards. */
+  .glass-card {
+    background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--accent) 26%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 14px 14px;
+  }
+
+  .bg-sunrise-gradient {
+    background-image: linear-gradient(
+      135deg,
+      var(--accent) 0%,
+      var(--pink) 52%,
+      var(--amber) 100%
+    );
+  }
+
+  .bg-sky-gradient {
+    background-image: linear-gradient(135deg, var(--sky) 0%, var(--mint) 100%);
+  }
+
+  .orb-3d {
+    position: absolute;
+    border-radius: 9999px;
+    background:
+      radial-gradient(
+        circle at 32% 28%,
+        rgba(255, 255, 255, 0.85) 0%,
+        color-mix(in srgb, var(--orb, var(--accent)) 86%, white) 26%,
+        var(--orb, var(--accent)) 58%,
+        color-mix(in srgb, var(--orb, var(--accent)) 68%, black) 100%
+      );
+    box-shadow:
+      0 28px 48px -20px color-mix(in srgb, var(--orb, var(--accent)) 70%, transparent),
+      inset -10px -12px 26px rgba(0, 0, 0, 0.18),
+      inset 8px 8px 18px rgba(255, 255, 255, 0.35);
+    animation: float-orb 9s ease-in-out infinite;
+    pointer-events: none;
+  }
 }
 
 @keyframes shimmer {
@@ -210,7 +343,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -230,7 +363,7 @@
 @keyframes sheet {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.985);
+    transform: translateY(24px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -249,13 +382,108 @@
   }
 }
 
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tab-forward {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tab-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+@keyframes float-orb {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) translateX(6px) rotate(4deg);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bar-rise {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes donut-in {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .tilt-card {
+    transform: none !important;
   }
 }

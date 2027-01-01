@@ -79,10 +79,11 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl animate-rise">
-      <p className="text-[0.7rem] font-bold tracking-[0.14em] text-accent uppercase">
+      <p className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent-soft px-3 py-1 text-[0.68rem] font-bold tracking-[0.14em] text-accent uppercase">
+        <span aria-hidden="true" className="bg-accent-gradient h-1.5 w-1.5 rounded-full" />
         Account
       </p>
-      <h1 className="mt-2 font-display text-[clamp(2.4rem,5vw,3.2rem)] leading-[0.98] tracking-[-0.02em] text-ink">
+      <h1 className="mt-3 font-display text-[clamp(2.4rem,5vw,3.2rem)] leading-[0.98] tracking-[-0.02em] text-ink">
         Your profile
       </h1>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
@@ -92,9 +93,17 @@ export function AccountPage() {
 
       <section
         aria-labelledby="profile-heading"
-        className="mt-7 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="relative mt-7 overflow-hidden rounded-3xl border border-line bg-surface/90 p-5 shadow-card backdrop-blur-xl sm:p-6"
       >
-        <div className="flex items-center gap-3.5">
+        <span
+          aria-hidden="true"
+          className="bg-accent-gradient absolute inset-x-0 top-0 h-1.5"
+        />
+        <span
+          aria-hidden="true"
+          className="bg-accent-gradient pointer-events-none absolute -top-16 -right-14 h-40 w-40 rounded-full opacity-15 blur-2xl"
+        />
+        <div className="relative flex items-center gap-3.5">
           <Avatar userId={user.id} name={user.displayName} size="lg" />
           <div className="min-w-0">
             <h2 id="profile-heading" className="text-base font-bold text-ink">
@@ -153,10 +162,12 @@ export function AccountPage() {
 
       <section
         aria-labelledby="appearance-heading"
-        className="mt-5 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="mt-5 rounded-3xl border border-line bg-surface/90 p-5 shadow-card backdrop-blur-xl sm:p-6"
       >
         <div className="flex items-center gap-2">
-          <Palette className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span className="bg-accent-gradient shadow-glow flex h-7 w-7 items-center justify-center rounded-xl text-accent-ink">
+            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
           <h2 id="appearance-heading" className="text-base font-bold text-ink">
             Appearance
           </h2>
@@ -176,11 +187,17 @@ export function AccountPage() {
 
       <section
         aria-labelledby="session-heading"
-        className="mt-5 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="mt-5 rounded-3xl border border-line bg-surface/90 p-5 shadow-card backdrop-blur-xl sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="session-heading" className="text-base font-bold text-ink">
+            <h2
+              id="session-heading"
+              className="flex items-center gap-2 text-base font-bold text-ink"
+            >
+              <span className="bg-accent-gradient shadow-glow flex h-7 w-7 items-center justify-center rounded-xl text-accent-ink">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
               Session
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">
